@@ -7,7 +7,8 @@ const DEFAULT_SETTINGS = {
   hideLeftBar: true,
   hoverReveal: false,
   showFloatingBtn: true,
-  focusEdgeToEdge: true
+  focusEdgeToEdge: true,
+  autoHideCursor: true
 };
 
 const TEAMS_HOSTS = ['teams.microsoft.com', 'teams.cloud.microsoft', 'teams.live.com'];
@@ -23,6 +24,7 @@ const el = {
   hover: document.getElementById('toggle-hover'),
   floating: document.getElementById('toggle-floating'),
   focusEdge: document.getElementById('toggle-focus-edge'),
+  autoCursor: document.getElementById('toggle-auto-cursor'),
   controlsList: document.getElementById('controls-list'),
   tabStatus: document.getElementById('tab-status'),
   btnRescan: document.getElementById('btn-rescan'),
@@ -74,6 +76,7 @@ function renderSettings() {
   el.hover.checked = Boolean(currentSettings.hoverReveal);
   el.floating.checked = Boolean(currentSettings.showFloatingBtn);
   el.focusEdge.checked = Boolean(currentSettings.focusEdgeToEdge);
+  el.autoCursor.checked = Boolean(currentSettings.autoHideCursor);
 
   el.controlsList.classList.toggle('disabled', !currentSettings.enabled);
 
@@ -166,6 +169,9 @@ function bindEvents() {
   });
   el.focusEdge.addEventListener('change', () => {
     updateSettings({ focusEdgeToEdge: el.focusEdge.checked });
+  });
+  el.autoCursor.addEventListener('change', () => {
+    updateSettings({ autoHideCursor: el.autoCursor.checked });
   });
 
   el.presetAll.addEventListener('click', () => {

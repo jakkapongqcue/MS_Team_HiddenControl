@@ -6,7 +6,8 @@
 
   const STORAGE_KEY = 'mthcSettings';
   const POS_STORAGE_KEY = 'mthcFloatingPos';
-  const HOVER_HIDE_DELAY_MS = 2000;
+  const HOVER_HIDE_DELAY_MS = 450;
+  const CURSOR_HIDE_DELAY_MS = 450;
 
   const DEFAULT_SETTINGS = {
     enabled: true,
@@ -15,7 +16,8 @@
     hideLeftBar: true,
     hoverReveal: false,
     showFloatingBtn: true,
-    focusEdgeToEdge: true
+    focusEdgeToEdge: true,
+    autoHideCursor: true
   };
 
   let settings = { ...DEFAULT_SETTINGS };
@@ -52,6 +54,10 @@
   let hoverListenersAttached = false;
   let lastMouseY = 9999;
   let lastHoverRevealForMeeting = null;
+  let cursorHideTimer = null;
+  let isCursorHidden = false;
+  let cursorListenersAttached = false;
+  let lastPointerTarget = null;
 
   const isTopFrame = (() => {
     try {
@@ -706,6 +712,9 @@
         tracked.meetingBar.removeAttribute('data-mthc-revealed');
       }
     }
+    if (!revealed && isCursorAutoHideAllowed() && !shouldKeepCursorVisible(lastPointerTarget)) {
+      scheduleCursorHide();
+    }
   }
 
   function scheduleHoverHide() {
@@ -718,9 +727,32 @@
   }
 
   function isPointerOverOpenMenu(target) {
-    if (target && target.closest && target.closest('[role="menu"], [role="dialog"], [role="listbox"]')) {
+    if (!target || typeof target.closest !== 'function') return false;
+
+    const menuEl = target.closest('[role="menu"], [role="listbox"], [role="menubar"]');
+    if (menuEl) {
+      if (tracked.meetingBar && menuEl.contains(tracked.meetingBar)) return false;
+      if (menuEl.querySelector && menuEl.querySelector('video')) return false;
       return true;
     }
+
+    const dialogEl = target.closest('[role="dialog"]');
+    if (dialogEl) {
+      if (tracked.meetingBar && dialogEl.contains(tracked.meetingBar)) return false;
+      if (
+        dialogEl.querySelector &&
+        dialogEl.querySelector(
+          'video, [data-tid="calling-stage"], [data-tid="meeting-stage"], [data-tid="call-stage"], [data-tid="stage-layout"]'
+        )
+      ) {
+        return false;
+      }
+      const r = getRect(dialogEl);
+      if (r.width > 0 && r.height > 0 && r.width < window.innerWidth * 0.6 && r.height < window.innerHeight * 0.75) {
+        return true;
+      }
+    }
+
     return false;
   }
 
@@ -765,19 +797,24 @@
     }
   }
 
-  function handleRevealClick(e) {
+  function handleContentPointerDown(e) {
     if (!isRevealed) return;
+    const target = e && e.target;
     const bar = tracked.meetingBar;
-    if (bar && bar.isConnected && bar.contains(e.target)) {
+    if (bar && bar.isConnected && target && bar.contains(target)) {
       return;
     }
-    setTimeout(() => {
-      if (!isRevealed) return;
-      const openMenu = document.querySelector('[role="menu"], [role="listbox"]');
-      if (!openMenu && lastMouseY > 90) {
-        scheduleHoverHide();
-      }
-    }, 120);
+    if (isPointerOverOpenMenu(target)) {
+      return;
+    }
+    if (target && target.closest && target.closest('#mthc-floating-btn')) {
+      return;
+    }
+    if (target && (target === hoverZoneEl || target.id === 'mthc-hover-zone')) {
+      return;
+    }
+    clearRevealTimer();
+    setMeetingRevealed(false);
   }
 
   function attachHoverGlobalListeners() {
@@ -789,7 +826,9 @@
     }
     window.addEventListener('mouseout', handleWindowMouseOut, { passive: true });
     window.addEventListener('blur', handleWindowBlur);
-    window.addEventListener('click', handleRevealClick, { capture: true, passive: true });
+    window.addEventListener('pointerdown', handleContentPointerDown, { capture: true, passive: true });
+    window.addEventListener('mousedown', handleContentPointerDown, { capture: true, passive: true });
+    window.addEventListener('click', handleContentPointerDown, { capture: true, passive: true });
   }
 
   function detachHoverGlobalListeners() {
@@ -801,7 +840,106 @@
     }
     window.removeEventListener('mouseout', handleWindowMouseOut);
     window.removeEventListener('blur', handleWindowBlur);
-    window.removeEventListener('click', handleRevealClick, { capture: true });
+    window.removeEventListener('pointerdown', handleContentPointerDown, { capture: true });
+    window.removeEventListener('mousedown', handleContentPointerDown, { capture: true });
+    window.removeEventListener('click', handleContentPointerDown, { capture: true });
+  }
+
+  function isCursorAutoHideAllowed() {
+    if (!settings.enabled || !settings.autoHideCursor) return false;
+    return Boolean(
+      (tracked.meetingBar && tracked.meetingBar.isConnected) ||
+        childFrameDetected.meetingBar ||
+        localFocusActive ||
+        document.querySelector('video')
+    );
+  }
+
+  function shouldKeepCursorVisible(target) {
+    if (
+      isRevealed &&
+      tracked.meetingBar &&
+      tracked.meetingBar.isConnected &&
+      target &&
+      tracked.meetingBar.contains(target)
+    ) {
+      return true;
+    }
+    if (isPointerOverOpenMenu(target)) {
+      return true;
+    }
+    if (!target || typeof target.closest !== 'function') {
+      return false;
+    }
+    return Boolean(
+      target.closest('#mthc-floating-btn, input, textarea, [contenteditable="true"]')
+    );
+  }
+
+  function setCursorHidden(hidden) {
+    if (hidden === isCursorHidden) return;
+    isCursorHidden = hidden;
+    const root = document.documentElement;
+    if (!root) return;
+    if (hidden) {
+      root.setAttribute('data-mthc-hide-cursor', 'true');
+    } else {
+      root.removeAttribute('data-mthc-hide-cursor');
+    }
+  }
+
+  function clearCursorHideTimer() {
+    if (cursorHideTimer) {
+      clearTimeout(cursorHideTimer);
+      cursorHideTimer = null;
+    }
+  }
+
+  function scheduleCursorHide() {
+    clearCursorHideTimer();
+    cursorHideTimer = setTimeout(() => {
+      cursorHideTimer = null;
+      if (!isCursorAutoHideAllowed()) return;
+      if (shouldKeepCursorVisible(lastPointerTarget)) return;
+      setCursorHidden(true);
+    }, CURSOR_HIDE_DELAY_MS);
+  }
+
+  function handleCursorActivity(e) {
+    if (e && e.target) {
+      lastPointerTarget = e.target;
+    }
+    setCursorHidden(false);
+    if (!isCursorAutoHideAllowed() || shouldKeepCursorVisible(lastPointerTarget)) {
+      clearCursorHideTimer();
+      return;
+    }
+    scheduleCursorHide();
+  }
+
+  function syncAutoHideCursor() {
+    if (isCursorAutoHideAllowed()) {
+      if (!cursorListenersAttached) {
+        cursorListenersAttached = true;
+        window.addEventListener('mousemove', handleCursorActivity, { capture: true, passive: true });
+        window.addEventListener('pointermove', handleCursorActivity, { capture: true, passive: true });
+        window.addEventListener('pointerdown', handleCursorActivity, { capture: true, passive: true });
+        window.addEventListener('wheel', handleCursorActivity, { capture: true, passive: true });
+      }
+      if (!isCursorHidden && !cursorHideTimer && !shouldKeepCursorVisible(lastPointerTarget)) {
+        scheduleCursorHide();
+      }
+    } else {
+      clearCursorHideTimer();
+      setCursorHidden(false);
+      if (cursorListenersAttached) {
+        cursorListenersAttached = false;
+        window.removeEventListener('mousemove', handleCursorActivity, { capture: true });
+        window.removeEventListener('pointermove', handleCursorActivity, { capture: true });
+        window.removeEventListener('pointerdown', handleCursorActivity, { capture: true });
+        window.removeEventListener('wheel', handleCursorActivity, { capture: true });
+      }
+    }
   }
 
   function syncHoverReveal() {
@@ -1290,6 +1428,7 @@
 
     syncFocusEdgeToEdge();
     syncHoverReveal();
+    syncAutoHideCursor();
     syncFloatingButton();
     reportFrameStatus();
   }
@@ -1315,7 +1454,15 @@
 
   if (isTopFrame) {
     window.addEventListener('message', (event) => {
-      if (event && event.data && event.data.source === 'mthc-frame-status' && event.data.detected) {
+      if (!event || !event.data) return;
+      if (event.data.source === 'mthc-content-click') {
+        if (isRevealed) {
+          clearRevealTimer();
+          setMeetingRevealed(false);
+        }
+        return;
+      }
+      if (event.data.source === 'mthc-frame-status' && event.data.detected) {
         const d = event.data.detected;
         if (d.topBar) childFrameDetected.topBar = true;
         if (d.leftBar) childFrameDetected.leftBar = true;
@@ -1327,6 +1474,26 @@
         }
       }
     });
+  } else {
+    window.addEventListener(
+      'pointerdown',
+      (e) => {
+        const target = e && e.target;
+        const bar = tracked.meetingBar;
+        if (bar && bar.isConnected && target && bar.contains(target)) {
+          return;
+        }
+        if (isPointerOverOpenMenu(target)) {
+          return;
+        }
+        try {
+          window.top.postMessage({ source: 'mthc-content-click' }, '*');
+        } catch (_) {
+          // Ignore cross-origin postMessage restrictions
+        }
+      },
+      { capture: true, passive: true }
+    );
   }
 
   if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {

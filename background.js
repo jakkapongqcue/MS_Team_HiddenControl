@@ -7,7 +7,8 @@ const DEFAULT_SETTINGS = {
   hideLeftBar: true,
   hoverReveal: false,
   showFloatingBtn: true,
-  focusEdgeToEdge: true
+  focusEdgeToEdge: true,
+  autoHideCursor: true
 };
 
 function getStorageArea() {
@@ -46,7 +47,7 @@ async function saveSettings(partial) {
 async function updateBadge(settings) {
   const s = settings || (await getSettings());
   const hasAnyFeature = Boolean(
-    s.hideMeetingBar || s.hideTopBar || s.hideLeftBar || s.focusEdgeToEdge
+    s.hideMeetingBar || s.hideTopBar || s.hideLeftBar || s.focusEdgeToEdge || s.autoHideCursor
   );
   const isActive = Boolean(s.enabled && hasAnyFeature);
 

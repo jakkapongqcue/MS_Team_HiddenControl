@@ -145,3 +145,11 @@ body[data-mthc-focus-edge="true"] {
   padding: 0 !important;
   box-shadow: none !important;
 }
+
+/* Auto-Hide Cursor when idle in meeting */
+html[data-mthc-hide-cursor="true"],
+html[data-mthc-hide-cursor="true"] *,
+html[data-mthc-hide-cursor="true"] *::before,
+html[data-mthc-hide-cursor="true"] *::after {
+  cursor: none !important;
+}
