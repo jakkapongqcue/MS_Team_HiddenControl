@@ -8,7 +8,8 @@ const DEFAULT_SETTINGS = {
   hoverReveal: false,
   showFloatingBtn: true,
   focusEdgeToEdge: true,
-  autoHideCursor: true
+  autoHideCursor: true,
+  language: 'en'
 };
 
 function getStorageArea() {

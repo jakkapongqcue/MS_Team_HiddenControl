@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MS Teams Hidden Control</title>
+  <title>Hidden Control for Microsoft Teams</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
 <body>
@@ -12,34 +12,56 @@
       <div class="brand">
         <img src="icons/icon48.png" alt="Extension Icon" class="brand-icon" />
         <div>
-          <h1 class="brand-title">Teams Hidden Control</h1>
-          <p class="brand-sub">ซ่อนแถบควบคุม MS Teams</p>
+          <h1 class="brand-title" data-i18n="brandTitle">Teams Hidden Control</h1>
+          <p class="brand-sub" data-i18n="brandSub">Hide Microsoft Teams UI controls</p>
         </div>
       </div>
-      <label class="switch" title="เปิด/ปิดการทำงานหลัก">
-        <input type="checkbox" id="toggle-enabled" />
-        <span class="slider"></span>
-      </label>
+      <div class="header-actions">
+        <button
+          type="button"
+          class="icon-btn"
+          id="btn-options"
+          title="Open Extension Options"
+          data-i18n-title="openOptionsTitle"
+          aria-label="Open Extension Options"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+        <label class="switch" title="Enable / Disable extension" data-i18n-title="toggleMainTitle">
+          <input type="checkbox" id="toggle-enabled" />
+          <span class="slider"></span>
+        </label>
+      </div>
     </header>
 
     <section class="status-bar" id="status-bar">
       <div class="status-top">
-        <span class="status-badge" id="tab-status">กำลังตรวจสอบหน้าเว็บ...</span>
-        <button type="button" class="rescan-btn" id="btn-rescan" title="ค้นหาแถบในหน้านี้ใหม่">
-          รีเฟรช
+        <span class="status-badge" id="tab-status" data-i18n="statusChecking">Checking active tab...</span>
+        <button
+          type="button"
+          class="rescan-btn"
+          id="btn-rescan"
+          title="Re-scan bars on this page"
+          data-i18n="rescanBtn"
+          data-i18n-title="rescanTitle"
+        >
+          Refresh
         </button>
       </div>
       <div class="detect-pills">
-        <span class="detect-pill" id="pill-meeting">Meeting Bar</span>
-        <span class="detect-pill" id="pill-top">Top Bar</span>
-        <span class="detect-pill" id="pill-left">Left Bar</span>
+        <span class="detect-pill" id="pill-meeting" data-i18n="pillMeeting">Meeting Bar</span>
+        <span class="detect-pill" id="pill-top" data-i18n="pillTop">Top Bar</span>
+        <span class="detect-pill" id="pill-left" data-i18n="pillLeft">Left Bar</span>
       </div>
     </section>
 
     <section class="presets">
-      <button type="button" class="preset-btn" id="preset-all">ซ่อนทั้งหมด</button>
-      <button type="button" class="preset-btn" id="preset-meeting">เฉพาะ Meeting</button>
-      <button type="button" class="preset-btn" id="preset-show">แสดงทั้งหมด</button>
+      <button type="button" class="preset-btn" id="preset-all" data-i18n="presetAll">Hide All</button>
+      <button type="button" class="preset-btn" id="preset-meeting" data-i18n="presetMeeting">Meeting Only</button>
+      <button type="button" class="preset-btn" id="preset-show" data-i18n="presetShow">Show All</button>
     </section>
 
     <main class="controls-list" id="controls-list">
@@ -47,9 +69,11 @@
         <div class="control-info">
           <div class="control-title">
             <span class="dot dot-yellow"></span>
-            Meeting Control Bar
+            <span data-i18n="barMeetingTitle">Meeting Control Bar</span>
           </div>
-          <div class="control-desc">แถบควบคุมการประชุม (Mic, Camera, Share, Leave)</div>
+          <div class="control-desc" data-i18n="barMeetingDesc">
+            Meeting toolbar (Mic, Camera, Share, Leave)
+          </div>
         </div>
         <label class="switch small">
           <input type="checkbox" id="toggle-meeting" />
@@ -61,9 +85,9 @@
         <div class="control-info">
           <div class="control-title">
             <span class="dot dot-red"></span>
-            Top Search / Header Bar
+            <span data-i18n="barTopTitle">Top Search / Header Bar</span>
           </div>
-          <div class="control-desc">แถบค้นหาและหัวด้านบน</div>
+          <div class="control-desc" data-i18n="barTopDesc">Top search input and header bar</div>
         </div>
         <label class="switch small">
           <input type="checkbox" id="toggle-top" />
@@ -75,9 +99,9 @@
         <div class="control-info">
           <div class="control-title">
             <span class="dot dot-red"></span>
-            Left Navigation Bar
+            <span data-i18n="barLeftTitle">Left Navigation Bar</span>
           </div>
-          <div class="control-desc">แถบเมนูด้านซ้าย (Activity, Chat, Teams...)</div>
+          <div class="control-desc" data-i18n="barLeftDesc">Left sidebar (Activity, Chat, Teams...)</div>
         </div>
         <label class="switch small">
           <input type="checkbox" id="toggle-left" />
@@ -89,8 +113,10 @@
     <section class="options-section">
       <div class="option-row">
         <div class="option-info">
-          <div class="option-title">Focus on Content: ไร้ขอบขาว</div>
-          <div class="option-desc">ลบขอบขาวและมุมมนรอบหน้าจอเมื่ออยู่ในโหมด Focus on content</div>
+          <div class="option-title" data-i18n="optFocusTitle">Focus on Content: Edge-to-Edge</div>
+          <div class="option-desc" data-i18n="optFocusDesc">
+            Remove white borders and rounded corners in Focus on content mode
+          </div>
         </div>
         <label class="switch small">
           <input type="checkbox" id="toggle-focus-edge" />
@@ -100,8 +126,10 @@
 
       <div class="option-row">
         <div class="option-info">
-          <div class="option-title">Hover to Reveal</div>
-          <div class="option-desc">ชี้เมาส์ขอบบนเพื่อแสดง Meeting Bar (ซ่อนอัตโนมัติใน 0.45 วินาที หรือคลิกบนหน้าจอเพื่อซ่อนทันที)</div>
+          <div class="option-title" data-i18n="optHoverTitle">Hover to Reveal</div>
+          <div class="option-desc" data-i18n="optHoverDesc">
+            Hover top edge to show Meeting Bar (auto-hides in 0.45s or click content to hide immediately)
+          </div>
         </div>
         <label class="switch small">
           <input type="checkbox" id="toggle-hover" />
@@ -111,8 +139,10 @@
 
       <div class="option-row">
         <div class="option-info">
-          <div class="option-title">Auto-Hide Cursor (ซ่อนเมาส์อัตโนมัติ)</div>
-          <div class="option-desc">ซ่อนเคอร์เซอร์เมื่อไม่มีการขยับเมาส์เกิน 0.45 วินาที</div>
+          <div class="option-title" data-i18n="optCursorTitle">Auto-Hide Cursor</div>
+          <div class="option-desc" data-i18n="optCursorDesc">
+            Hide mouse cursor after 0.45s of inactivity in meetings
+          </div>
         </div>
         <label class="switch small">
           <input type="checkbox" id="toggle-auto-cursor" />
@@ -122,8 +152,8 @@
 
       <div class="option-row">
         <div class="option-info">
-          <div class="option-title">Floating Quick Button</div>
-          <div class="option-desc">แสดงปุ่มลอยเปิด/ปิดมุมขวาล่าง</div>
+          <div class="option-title" data-i18n="optFloatingTitle">Floating Quick Button</div>
+          <div class="option-desc" data-i18n="optFloatingDesc">Show draggable quick toggle button on screen</div>
         </div>
         <label class="switch small">
           <input type="checkbox" id="toggle-floating" />
@@ -133,11 +163,12 @@
     </section>
 
     <footer class="footer">
-      <span><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> ซ่อน/แสดงทั้งหมด</span>
-      <span><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> Meeting Bar</span>
+      <span><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> <span data-i18n="shortcutAllLabel">Toggle all</span></span>
+      <span><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> <span data-i18n="shortcutMeetingLabel">Meeting Bar</span></span>
     </footer>
   </div>
 
+  <script src="i18n.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

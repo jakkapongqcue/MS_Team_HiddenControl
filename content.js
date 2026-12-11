@@ -17,7 +17,8 @@
     hoverReveal: false,
     showFloatingBtn: true,
     focusEdgeToEdge: true,
-    autoHideCursor: true
+    autoHideCursor: true,
+    language: 'en'
   };
 
   let settings = { ...DEFAULT_SETTINGS };
@@ -1134,17 +1135,29 @@
 
     const isActive = Boolean(
       settings.enabled &&
-        (settings.hideMeetingBar || settings.hideTopBar || settings.hideLeftBar || settings.focusEdgeToEdge)
+        (settings.hideMeetingBar ||
+          settings.hideTopBar ||
+          settings.hideLeftBar ||
+          settings.focusEdgeToEdge ||
+          settings.autoHideCursor)
     );
+    const i18n = globalThis.MTHC_I18N;
+    const lang = i18n ? i18n.normalizeLanguage(settings.language) : 'en';
     floatingBtnEl.classList.toggle('mthc-active', isActive);
-    floatingBtnEl.title = isActive
-      ? 'MS Teams Hidden Control: กำลังซ่อนแถบ (คลิกเพื่อแสดง / ลากเพื่อย้าย)'
-      : 'MS Teams Hidden Control: แสดงปกติ (คลิกเพื่อซ่อน / ลากเพื่อย้าย)';
+    floatingBtnEl.title = i18n
+      ? i18n.t(lang, isActive ? 'floatingTitleHidden' : 'floatingTitleVisible')
+      : isActive
+        ? 'Hidden Control: Bars hidden (click to show / drag to move)'
+        : 'Hidden Control: Bars visible (click to hide / drag to move)';
 
     floatingBtnEl.textContent = '';
     floatingBtnEl.appendChild(createEyeSvg(isActive));
     const label = document.createElement('span');
-    label.textContent = isActive ? 'Controls Hidden' : 'Show Controls';
+    label.textContent = i18n
+      ? i18n.t(lang, isActive ? 'floatingHidden' : 'floatingVisible')
+      : isActive
+        ? 'Controls Hidden'
+        : 'Show Controls';
     floatingBtnEl.appendChild(label);
 
     applyFloatingButtonPosition();
@@ -1501,6 +1514,21 @@
       if (changes && changes[STORAGE_KEY] && changes[STORAGE_KEY].newValue) {
         settings = { ...DEFAULT_SETTINGS, ...changes[STORAGE_KEY].newValue };
         applyAll();
+      }
+      if (changes && Object.prototype.hasOwnProperty.call(changes, POS_STORAGE_KEY)) {
+        const nextPos = changes[POS_STORAGE_KEY].newValue;
+        if (nextPos && typeof nextPos.left === 'number' && typeof nextPos.top === 'number') {
+          floatingBtnPos = { left: nextPos.left, top: nextPos.top };
+          applyFloatingButtonPosition();
+        } else {
+          floatingBtnPos = null;
+          if (floatingBtnEl && floatingBtnEl.style) {
+            floatingBtnEl.style.removeProperty('left');
+            floatingBtnEl.style.removeProperty('top');
+            floatingBtnEl.style.removeProperty('right');
+            floatingBtnEl.style.removeProperty('bottom');
+          }
+        }
       }
     });
   }

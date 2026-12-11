@@ -54,6 +54,38 @@ body {
   margin-top: 1px;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid #d8dce3;
+  background: #f6f8fa;
+  color: #444b53;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.icon-btn:hover {
+  background: #eef0fc;
+  border-color: #5b5fc7;
+  color: #5b5fc7;
+}
+
+.icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
 .status-bar {
   background: #ffffff;
   border: 1px solid #e4e6eb;

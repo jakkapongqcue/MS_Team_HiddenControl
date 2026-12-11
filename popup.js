@@ -8,13 +8,16 @@ const DEFAULT_SETTINGS = {
   hoverReveal: false,
   showFloatingBtn: true,
   focusEdgeToEdge: true,
-  autoHideCursor: true
+  autoHideCursor: true,
+  language: 'en'
 };
 
 const TEAMS_HOSTS = ['teams.microsoft.com', 'teams.cloud.microsoft', 'teams.live.com'];
 
 let currentSettings = { ...DEFAULT_SETTINGS };
 let activeTabId = null;
+let lastTabStatusKey = 'statusChecking';
+let lastTabStatusClass = 'status-badge';
 
 const el = {
   enabled: document.getElementById('toggle-enabled'),
@@ -28,6 +31,7 @@ const el = {
   controlsList: document.getElementById('controls-list'),
   tabStatus: document.getElementById('tab-status'),
   btnRescan: document.getElementById('btn-rescan'),
+  btnOptions: document.getElementById('btn-options'),
   pillMeeting: document.getElementById('pill-meeting'),
   pillTop: document.getElementById('pill-top'),
   pillLeft: document.getElementById('pill-left'),
@@ -97,6 +101,23 @@ function renderSettings() {
   el.presetAll.classList.toggle('active', isAllPreset);
   el.presetMeeting.classList.toggle('active', isMeetingPreset);
   el.presetShow.classList.toggle('active', isShowPreset);
+
+  const i18n = globalThis.MTHC_I18N;
+  if (i18n) {
+    const lang = i18n.normalizeLanguage(currentSettings.language);
+    i18n.applyTranslations(lang, document);
+    el.tabStatus.textContent = i18n.t(lang, lastTabStatusKey);
+    el.tabStatus.className = lastTabStatusClass;
+  }
+}
+
+function setTabStatus(key, badgeClass) {
+  lastTabStatusKey = key;
+  lastTabStatusClass = badgeClass;
+  const i18n = globalThis.MTHC_I18N;
+  const lang = i18n ? i18n.normalizeLanguage(currentSettings.language) : 'en';
+  el.tabStatus.textContent = i18n ? i18n.t(lang, key) : key;
+  el.tabStatus.className = badgeClass;
 }
 
 function renderDetected(detected) {
@@ -121,8 +142,7 @@ async function queryActiveTab(messageType) {
     const tab = tabs && tabs[0];
     if (!tab || !tab.id || !isTeamsUrl(tab.url)) {
       activeTabId = null;
-      el.tabStatus.textContent = 'ไม่ได้เปิดหน้า MS Teams';
-      el.tabStatus.className = 'status-badge inactive';
+      setTabStatus('statusNotTeams', 'status-badge inactive');
       el.btnRescan.disabled = true;
       renderDetected(null);
       return;
@@ -133,17 +153,14 @@ async function queryActiveTab(messageType) {
 
     const response = await chrome.tabs.sendMessage(tab.id, { type: messageType });
     if (response && response.detected) {
-      el.tabStatus.textContent = 'เชื่อมต่อ MS Teams แล้ว';
-      el.tabStatus.className = 'status-badge connected';
+      setTabStatus('statusConnected', 'status-badge connected');
       renderDetected(response.detected);
     } else {
-      el.tabStatus.textContent = 'กำลังรอหน้า Teams โหลด...';
-      el.tabStatus.className = 'status-badge inactive';
+      setTabStatus('statusWaiting', 'status-badge inactive');
       renderDetected(null);
     }
   } catch (err) {
-    el.tabStatus.textContent = 'กรุณารีเฟรชแท็บ MS Teams';
-    el.tabStatus.className = 'status-badge inactive';
+    setTabStatus('statusRefreshNeeded', 'status-badge inactive');
     renderDetected(null);
   }
 }
@@ -201,6 +218,14 @@ function bindEvents() {
       queryActiveTab('MTHC_RESCAN');
     }
   });
+
+  if (el.btnOptions) {
+    el.btnOptions.addEventListener('click', () => {
+      if (chrome.runtime && typeof chrome.runtime.openOptionsPage === 'function') {
+        chrome.runtime.openOptionsPage();
+      }
+    });
+  }
 
   chrome.storage.onChanged.addListener((changes) => {
     if (changes && changes[STORAGE_KEY] && changes[STORAGE_KEY].newValue) {
