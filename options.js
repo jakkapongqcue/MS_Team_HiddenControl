@@ -9,6 +9,7 @@ const DEFAULT_SETTINGS = {
   hoverReveal: true,
   showFloatingBtn: true,
   focusEdgeToEdge: true,
+  hideMeetingInFullscreen: true,
   autoHideCursor: true,
   language: 'en'
 };
@@ -26,6 +27,7 @@ const el = {
   top: document.getElementById('opt-top'),
   left: document.getElementById('opt-left'),
   focusEdge: document.getElementById('opt-focus-edge'),
+  fullscreenHide: document.getElementById('opt-fullscreen-hide'),
   hover: document.getElementById('opt-hover'),
   autoCursor: document.getElementById('opt-auto-cursor'),
   floating: document.getElementById('opt-floating'),
@@ -94,6 +96,7 @@ function render() {
   el.top.checked = Boolean(currentSettings.hideTopBar);
   el.left.checked = Boolean(currentSettings.hideLeftBar);
   el.focusEdge.checked = Boolean(currentSettings.focusEdgeToEdge);
+  el.fullscreenHide.checked = Boolean(currentSettings.hideMeetingInFullscreen);
   el.hover.checked = Boolean(currentSettings.hoverReveal);
   el.autoCursor.checked = Boolean(currentSettings.autoHideCursor);
   el.floating.checked = Boolean(currentSettings.showFloatingBtn);
@@ -125,6 +128,9 @@ function bindEvents() {
   });
   el.focusEdge.addEventListener('change', () => {
     updateSettings({ focusEdgeToEdge: el.focusEdge.checked });
+  });
+  el.fullscreenHide.addEventListener('change', () => {
+    updateSettings({ hideMeetingInFullscreen: el.fullscreenHide.checked });
   });
   el.hover.addEventListener('change', () => {
     updateSettings({ hoverReveal: el.hover.checked });

@@ -17,6 +17,7 @@
     hoverReveal: true,
     showFloatingBtn: true,
     focusEdgeToEdge: true,
+    hideMeetingInFullscreen: true,
     autoHideCursor: true,
     language: 'en'
   };
@@ -59,6 +60,8 @@
   let isCursorHidden = false;
   let cursorListenersAttached = false;
   let lastPointerTarget = null;
+  let lastFullscreenState = false;
+  let parentFullscreenState = false;
 
   const isTopFrame = (() => {
     try {
@@ -943,10 +946,89 @@
     }
   }
 
+  function isLocalFullscreen() {
+    if (
+      typeof document !== 'undefined' &&
+      Boolean(document.fullscreenElement || document.webkitFullscreenElement)
+    ) {
+      return true;
+    }
+    try {
+      if (
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(display-mode: fullscreen)').matches
+      ) {
+        return true;
+      }
+    } catch (_) {
+      // Ignore matchMedia errors in restricted contexts
+    }
+    if (
+      isTopFrame &&
+      typeof window !== 'undefined' &&
+      window.screen &&
+      window.screen.width > 0 &&
+      window.screen.height > 0 &&
+      Math.abs(window.innerWidth - window.screen.width) <= 2 &&
+      Math.abs(window.innerHeight - window.screen.height) <= 2
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  function isFullscreenMode() {
+    return isLocalFullscreen() || (!isTopFrame && parentFullscreenState);
+  }
+
+  function shouldHideMeetingBar() {
+    return Boolean(
+      settings.enabled &&
+        (settings.hideMeetingBar || (settings.hideMeetingInFullscreen && isFullscreenMode()))
+    );
+  }
+
+  function broadcastFullscreenState(isFs) {
+    if (!isTopFrame || typeof document === 'undefined') return;
+    const iframes = document.querySelectorAll('iframe');
+    for (const frame of iframes) {
+      try {
+        if (frame && frame.contentWindow && typeof frame.contentWindow.postMessage === 'function') {
+          frame.contentWindow.postMessage(
+            {
+              source: 'mthc-fullscreen-state',
+              isFullscreen: Boolean(isFs)
+            },
+            '*'
+          );
+        }
+      } catch (_) {
+        // Ignore cross-origin postMessage restrictions
+      }
+    }
+  }
+
+  function handleFullscreenChange() {
+    const curr = isFullscreenMode();
+    if (curr === lastFullscreenState) return;
+    lastFullscreenState = curr;
+
+    if (curr && settings.enabled && settings.hideMeetingInFullscreen) {
+      clearRevealTimer();
+      setMeetingRevealed(false);
+    }
+
+    if (isTopFrame) {
+      broadcastFullscreenState(curr);
+    }
+
+    applyAll();
+  }
+
   function syncHoverReveal() {
     const shouldEnable = Boolean(
-      settings.enabled &&
-        settings.hideMeetingBar &&
+      shouldHideMeetingBar() &&
         settings.hoverReveal &&
         tracked.meetingBar &&
         tracked.meetingBar.isConnected
@@ -1139,6 +1221,7 @@
           settings.hideTopBar ||
           settings.hideLeftBar ||
           settings.focusEdgeToEdge ||
+          settings.hideMeetingInFullscreen ||
           settings.autoHideCursor)
     );
     const i18n = globalThis.MTHC_I18N;
@@ -1422,7 +1505,7 @@
     }
 
     if (meetingEl) {
-      if (settings.enabled && settings.hideMeetingBar) {
+      if (shouldHideMeetingBar()) {
         const currentHoverReveal = Boolean(settings.hoverReveal);
         if (
           meetingEl.getAttribute('data-mthc-hidden') === 'meetingBar' &&
@@ -1485,9 +1568,29 @@
         if (prevFocus !== childFrameDetected.focusOnContent) {
           syncFocusEdgeToEdge();
         }
+        if (isFullscreenMode() && event.source && typeof event.source.postMessage === 'function') {
+          try {
+            event.source.postMessage(
+              {
+                source: 'mthc-fullscreen-state',
+                isFullscreen: true
+              },
+              '*'
+            );
+          } catch (_) {
+            // Ignore cross-origin postMessage restrictions
+          }
+        }
       }
     });
   } else {
+    window.addEventListener('message', (event) => {
+      if (!event || !event.data) return;
+      if (event.data.source === 'mthc-fullscreen-state') {
+        parentFullscreenState = Boolean(event.data.isFullscreen);
+        handleFullscreenChange();
+      }
+    });
     window.addEventListener(
       'pointerdown',
       (e) => {
@@ -1512,7 +1615,12 @@
   if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
     chrome.storage.onChanged.addListener((changes) => {
       if (changes && changes[STORAGE_KEY] && changes[STORAGE_KEY].newValue) {
+        const prevAutoHideFs = Boolean(settings.hideMeetingInFullscreen);
         settings = { ...DEFAULT_SETTINGS, ...changes[STORAGE_KEY].newValue };
+        if (!prevAutoHideFs && settings.hideMeetingInFullscreen && settings.enabled && isFullscreenMode()) {
+          clearRevealTimer();
+          setMeetingRevealed(false);
+        }
         applyAll();
       }
       if (changes && Object.prototype.hasOwnProperty.call(changes, POS_STORAGE_KEY)) {
@@ -1556,7 +1664,28 @@
     const [loadedSettings, loadedPos] = await Promise.all([loadSettings(), loadFloatingPos()]);
     settings = loadedSettings;
     floatingBtnPos = loadedPos;
+    lastFullscreenState = isFullscreenMode();
     applyAll();
+
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('fullscreenchange', handleFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    }
+
+    try {
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        const fsMediaQuery = window.matchMedia('(display-mode: fullscreen)');
+        if (fsMediaQuery) {
+          if (typeof fsMediaQuery.addEventListener === 'function') {
+            fsMediaQuery.addEventListener('change', handleFullscreenChange);
+          } else if (typeof fsMediaQuery.addListener === 'function') {
+            fsMediaQuery.addListener(handleFullscreenChange);
+          }
+        }
+      }
+    } catch (_) {
+      // Ignore matchMedia listener errors
+    }
 
     if (document.body) {
       const observer = new MutationObserver(() => {
@@ -1572,6 +1701,7 @@
       'resize',
       () => {
         applyFloatingButtonPosition();
+        handleFullscreenChange();
         scheduleApply();
       },
       { passive: true }

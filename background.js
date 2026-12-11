@@ -8,6 +8,7 @@ const DEFAULT_SETTINGS = {
   hoverReveal: true,
   showFloatingBtn: true,
   focusEdgeToEdge: true,
+  hideMeetingInFullscreen: true,
   autoHideCursor: true,
   language: 'en'
 };
@@ -48,7 +49,7 @@ async function saveSettings(partial) {
 async function updateBadge(settings) {
   const s = settings || (await getSettings());
   const hasAnyFeature = Boolean(
-    s.hideMeetingBar || s.hideTopBar || s.hideLeftBar || s.focusEdgeToEdge || s.autoHideCursor
+    s.hideMeetingBar || s.hideTopBar || s.hideLeftBar || s.focusEdgeToEdge || s.hideMeetingInFullscreen || s.autoHideCursor
   );
   const isActive = Boolean(s.enabled && hasAnyFeature);
 

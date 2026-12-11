@@ -8,6 +8,7 @@ const DEFAULT_SETTINGS = {
   hoverReveal: true,
   showFloatingBtn: true,
   focusEdgeToEdge: true,
+  hideMeetingInFullscreen: true,
   autoHideCursor: true,
   language: 'en'
 };
@@ -27,6 +28,7 @@ const el = {
   hover: document.getElementById('toggle-hover'),
   floating: document.getElementById('toggle-floating'),
   focusEdge: document.getElementById('toggle-focus-edge'),
+  fullscreenHide: document.getElementById('toggle-fullscreen-hide'),
   autoCursor: document.getElementById('toggle-auto-cursor'),
   controlsList: document.getElementById('controls-list'),
   tabStatus: document.getElementById('tab-status'),
@@ -80,6 +82,7 @@ function renderSettings() {
   el.hover.checked = Boolean(currentSettings.hoverReveal);
   el.floating.checked = Boolean(currentSettings.showFloatingBtn);
   el.focusEdge.checked = Boolean(currentSettings.focusEdgeToEdge);
+  el.fullscreenHide.checked = Boolean(currentSettings.hideMeetingInFullscreen);
   el.autoCursor.checked = Boolean(currentSettings.autoHideCursor);
 
   el.controlsList.classList.toggle('disabled', !currentSettings.enabled);
@@ -186,6 +189,9 @@ function bindEvents() {
   });
   el.focusEdge.addEventListener('change', () => {
     updateSettings({ focusEdgeToEdge: el.focusEdge.checked });
+  });
+  el.fullscreenHide.addEventListener('change', () => {
+    updateSettings({ hideMeetingInFullscreen: el.fullscreenHide.checked });
   });
   el.autoCursor.addEventListener('change', () => {
     updateSettings({ autoHideCursor: el.autoCursor.checked });
