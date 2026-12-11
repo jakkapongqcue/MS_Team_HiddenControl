@@ -14,7 +14,7 @@
     hideMeetingBar: true,
     hideTopBar: true,
     hideLeftBar: true,
-    hoverReveal: false,
+    hoverReveal: true,
     showFloatingBtn: true,
     focusEdgeToEdge: true,
     autoHideCursor: true,
