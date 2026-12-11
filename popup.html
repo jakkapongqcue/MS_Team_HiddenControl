@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MS Teams Hidden Control</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="Extension Icon" class="brand-icon" />
+        <div>
+          <h1 class="brand-title">Teams Hidden Control</h1>
+          <p class="brand-sub">ซ่อนแถบควบคุม MS Teams</p>
+        </div>
+      </div>
+      <label class="switch" title="เปิด/ปิดการทำงานหลัก">
+        <input type="checkbox" id="toggle-enabled" />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="status-bar" id="status-bar">
+      <div class="status-top">
+        <span class="status-badge" id="tab-status">กำลังตรวจสอบหน้าเว็บ...</span>
+        <button type="button" class="rescan-btn" id="btn-rescan" title="ค้นหาแถบในหน้านี้ใหม่">
+          รีเฟรช
+        </button>
+      </div>
+      <div class="detect-pills">
+        <span class="detect-pill" id="pill-meeting">Meeting Bar</span>
+        <span class="detect-pill" id="pill-top">Top Bar</span>
+        <span class="detect-pill" id="pill-left">Left Bar</span>
+      </div>
+    </section>
+
+    <section class="presets">
+      <button type="button" class="preset-btn" id="preset-all">ซ่อนทั้งหมด</button>
+      <button type="button" class="preset-btn" id="preset-meeting">เฉพาะ Meeting</button>
+      <button type="button" class="preset-btn" id="preset-show">แสดงทั้งหมด</button>
+    </section>
+
+    <main class="controls-list" id="controls-list">
+      <div class="control-card accent-yellow">
+        <div class="control-info">
+          <div class="control-title">
+            <span class="dot dot-yellow"></span>
+            Meeting Control Bar
+          </div>
+          <div class="control-desc">แถบควบคุมการประชุม (Mic, Camera, Share, Leave)</div>
+        </div>
+        <label class="switch small">
+          <input type="checkbox" id="toggle-meeting" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="control-card accent-red">
+        <div class="control-info">
+          <div class="control-title">
+            <span class="dot dot-red"></span>
+            Top Search / Header Bar
+          </div>
+          <div class="control-desc">แถบค้นหาและหัวด้านบน</div>
+        </div>
+        <label class="switch small">
+          <input type="checkbox" id="toggle-top" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="control-card accent-red">
+        <div class="control-info">
+          <div class="control-title">
+            <span class="dot dot-red"></span>
+            Left Navigation Bar
+          </div>
+          <div class="control-desc">แถบเมนูด้านซ้าย (Activity, Chat, Teams...)</div>
+        </div>
+        <label class="switch small">
+          <input type="checkbox" id="toggle-left" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </main>
+
+    <section class="options-section">
+      <div class="option-row">
+        <div class="option-info">
+          <div class="option-title">Focus on Content: ไร้ขอบขาว</div>
+          <div class="option-desc">ลบขอบขาวและมุมมนรอบหน้าจอเมื่ออยู่ในโหมด Focus on content</div>
+        </div>
+        <label class="switch small">
+          <input type="checkbox" id="toggle-focus-edge" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="option-row">
+        <div class="option-info">
+          <div class="option-title">Hover to Reveal</div>
+          <div class="option-desc">ชี้เมาส์ขอบบนเพื่อแสดง Meeting Bar (ซ่อนอัตโนมัติใน 2 วินาที)</div>
+        </div>
+        <label class="switch small">
+          <input type="checkbox" id="toggle-hover" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="option-row">
+        <div class="option-info">
+          <div class="option-title">Floating Quick Button</div>
+          <div class="option-desc">แสดงปุ่มลอยเปิด/ปิดมุมขวาล่าง</div>
+        </div>
+        <label class="switch small">
+          <input type="checkbox" id="toggle-floating" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd> ซ่อน/แสดงทั้งหมด</span>
+      <span><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> Meeting Bar</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
