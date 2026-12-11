@@ -22,13 +22,26 @@ Chrome / Edge Extension (Manifest V3) สำหรับซ่อนแถบ UI
 
 ## วิธีติดตั้ง (Load Unpacked)
 
-### Google Chrome / Microsoft Edge
+### ขั้นตอนที่ 1: ดาวน์โหลดไฟล์โปรเจกต์
+เลือกดาวน์โหลดได้ 2 วิธี:
+
+- **แบบที่ 1: ดาวน์โหลดไฟล์ ZIP จาก GitHub (ไม่ต้องลง Git)**
+  1. ไปที่ [https://github.com/jakkapongqcue/MS_Team_HiddenControl](https://github.com/jakkapongqcue/MS_Team_HiddenControl)
+  2. กดปุ่ม **Code** → **Download ZIP**
+  3. แตกไฟล์ ZIP ไปเก็บไว้ในโฟลเดอร์ถาวร (เช่น `C:\Extensions\MS_Team_HiddenControl`) — **ห้ามลบหรือย้ายโฟลเดอร์นี้หลังติดตั้ง**
+
+- **แบบที่ 2: ดาวน์โหลดด้วย Git (อัปเดตเวอร์ชันใหม่ได้สะดวก)**
+  ```powershell
+  git clone https://github.com/jakkapongqcue/MS_Team_HiddenControl.git
+  ```
+  > หากต้องการอัปเดตเป็นเวอร์ชันล่าสุดในภายหลัง ให้รัน `git pull` ในโฟลเดอร์นี้แล้วกดปุ่ม **Reload** ที่ส่วนขยายในหน้า `chrome://extensions`
+
+### ขั้นตอนที่ 2: ติดตั้งใน Google Chrome / Microsoft Edge
 1. เปิดเบราว์เซอร์แล้วไปที่ `chrome://extensions` (หรือ `edge://extensions` สำหรับ Edge)
 2. เปิดสวิตช์ **Developer mode (โหมดนักพัฒนาซอฟต์แวร์)** ที่มุมขวาบน
 3. กดปุ่ม **Load unpacked (โหลดส่วนขยายที่ไม่ได้แพ็ค)**
-4. เลือกโฟลเดอร์โปรเจกต์:
-   `MS_Team_HiddenControl`
-5. ปักหมุดไอคอน **MS Teams Hidden Control** ไว้ที่แถบด้านบนของเบราว์เซอร์เพื่อเรียกใช้งานสะดวก
+4. เลือกโฟลเดอร์ที่แตกไฟล์หรือ clone ไว้ (โฟลเดอร์ที่มีไฟล์ `manifest.json` อยู่ด้านใน)
+5. ปักหมุดไอคอน **Hidden Control for Microsoft Teams** ไว้ที่แถบด้านบนของเบราว์เซอร์เพื่อเรียกใช้งานสะดวก
 
 > **หมายเหตุ**: หากเปิดหน้า MS Teams ค้างไว้ก่อนติดตั้ง Extension กรุณากดรีเฟรช (`F5`) หน้า Teams 1 ครั้งเพื่อให้ Content Script เริ่มทำงาน
 
